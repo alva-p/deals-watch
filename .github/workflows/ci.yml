@@ -1,0 +1,38 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 7 * * 1"  # weekly rebuild picks up base image and OS patches
+
+permissions: {}
+
+jobs:
+  test:
+    uses: alva-p/pipelines/.github/workflows/python-ci.yml@v1
+    permissions:
+      contents: read
+
+  security:
+    uses: alva-p/pipelines/.github/workflows/security.yml@v1
+    permissions:
+      contents: read
+      security-events: write
+    with:
+      codeql-languages: actions,python
+
+  image:
+    needs: [test]
+    uses: alva-p/pipelines/.github/workflows/docker-ci.yml@v1
+    permissions:
+      contents: read
+      packages: write
+
+  automerge:
+    if: github.event_name == 'pull_request'
+    needs: [test, security, image]
+    uses: alva-p/pipelines/.github/workflows/dependabot-auto-merge.yml@v1
+    permissions:
+      contents: write
+      pull-requests: write

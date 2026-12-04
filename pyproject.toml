@@ -1,0 +1,3 @@
+[tool.ruff.lint]
+# Bugs, not style: syntax errors (E9), pyflakes (F) and bugbear (B).
+select = ["E9", "F", "B"]

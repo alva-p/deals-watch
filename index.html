@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deals Watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: una góndola. Portada con lo mejor del día, estantes por categoría y etiquetas de precio de folleto. */
+:root{
+  --bg:#eef1f4;--surface:#fff;--tile:#fff;--ink:#141a24;--muted:#5d6878;--line:#d9dfe6;
+  --tag:#ffd60a;--tag-ink:#141a24;--bug:#d7192d;--bug-ink:#fff;--real:#0b7a4b;--real-ink:#fff;
+  --review:#141a24;--review-ink:#ffd60a;--focus:#1856c9;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e131b;--surface:#171e29;--ink:#eef2f7;--muted:#9aa6b6;--line:#2a3442;
+  --bug:#ff4d5e;--bug-ink:#1a0407;--real:#34c784;--real-ink:#04170e;--review:#2a3442;--focus:#7fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e131b;--surface:#171e29;--ink:#eef2f7;--muted:#9aa6b6;--line:#2a3442;
+  --bug:#ff4d5e;--bug-ink:#1a0407;--real:#34c784;--real-ink:#04170e;--review:#2a3442;--focus:#7fb0ff;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+
+/* Cabecera */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:20px;padding-block:14px 10px}
+.logo{font:800 22px/1 var(--display);letter-spacing:-.03em;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.logo i{width:15px;height:20px;background:var(--tag);clip-path:polygon(50% 0,100% 28%,100% 100%,0 100%,0 28%);display:block}
+.search{flex:1;min-width:0;max-width:640px;position:relative}
+.search input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 14px;font-size:16px}
+.search input::placeholder{color:var(--muted)}
+.country{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 10px;margin-left:auto}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:none;border:0;background:none;cursor:pointer;padding:7px 12px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap}
+.nav button:hover{color:var(--ink);background:var(--surface)}
+.nav button[aria-current="true"]{background:var(--ink);color:var(--bg)}
+.nav span{font-weight:500;opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
+
+main.wrap{padding-block:26px 56px;display:flex;flex-direction:column;gap:44px}
+h1,h2{font-family:var(--display);letter-spacing:-.025em;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.05}
+h2{font-size:24px;font-weight:700;line-height:1.1}
+
+/* Resumen */
+.intro{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+.intro p{margin:6px 0 0;color:var(--muted);max-width:62ch}
+.learn{min-width:230px;flex:0 1 300px;font-size:13px;color:var(--muted)}
+.learn b{color:var(--ink);font-weight:600}
+.meter{display:flex;gap:4px;margin-top:6px}
+.meter i{height:6px;flex:1;border-radius:3px;background:var(--line)}
+.meter i.on{background:var(--tag)}
+
+/* Portada */
+.picks{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:26px 18px}
+.picks .card:first-child{grid-row:span 2}
+.picks .card:first-child .tile{aspect-ratio:auto;flex:1;min-height:340px}
+.picks .card:first-child .body{flex:none}
+.picks .card:first-child h3{font:700 22px/1.15 var(--display);letter-spacing:-.02em;-webkit-line-clamp:3}
+.picks .card:first-child .now{font-size:34px}
+.picks .card:first-child .tag{font-size:26px;padding:8px 16px 8px 24px}
+.picks .card:not(:first-child) .tile{aspect-ratio:3/2}
+
+/* Estantes */
+.shelf{display:flex;flex-direction:column;gap:14px;min-width:0}
+.shelfhead{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
+.shelfhead a,.link{font-weight:600;font-size:14px;color:var(--muted);background:none;border:0;padding:0;cursor:pointer;text-decoration:none;white-space:nowrap}
+.shelfhead a:hover,.link:hover{color:var(--ink);text-decoration:underline}
+.railbox{position:relative;min-width:0}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(208px,1fr);gap:16px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}
+.rail::-webkit-scrollbar{display:none}
+.rail>*{scroll-snap-align:start}
+@media (min-width:1100px){.rail{grid-auto-columns:calc((100% - 80px)/6)}}
+.arrow{position:absolute;top:30%;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:18px;line-height:1;display:none;z-index:4}
+.arrow.prev{left:-14px}.arrow.next{right:-14px}
+@media (hover:hover) and (min-width:900px){.railbox:hover .arrow{display:block}}
+
+/* Producto */
+.card{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0}
+.tile{position:relative;aspect-ratio:1;max-width:100%;background:var(--tile);border-radius:12px;overflow:hidden;display:grid;place-items:center;transition:transform .18s ease}
+.card:hover .tile{transform:translateY(-3px)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8%;display:block}
+.tile .letter{font:800 44px var(--display);color:#c4ccd6}
+.tag{position:absolute;top:12px;left:0;z-index:1;background:var(--tag);color:var(--tag-ink);font:800 19px/1 var(--display);letter-spacing:-.02em;padding:6px 11px 6px 18px;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%);font-variant-numeric:tabular-nums}
+.card.bug .tag{background:var(--bug);color:var(--bug-ink)}
+.card.real .tag{background:var(--real);color:var(--real-ink)}
+.card.suspect .tag{background:var(--review);color:var(--review-ink)}
+.body{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.store{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.store b{font-weight:600;color:var(--ink)}
+.card h3{margin:0;font:500 14.5px/1.3 var(--body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.main{text-decoration:none}
+.main::after{content:"";position:absolute;inset:0;z-index:2;border-radius:12px}
+.main:focus-visible{outline:none}
+.main:focus-visible::after{outline:2px solid var(--focus);outline-offset:3px}
+.prices{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin-top:2px}
+.now{font:700 21px/1.15 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.was{font-size:13px;color:var(--muted);text-decoration:line-through;font-variant-numeric:tabular-nums}
+.state{font-size:12.5px;font-weight:600}
+.card.bug .state{color:var(--bug)}.card.real .state{color:var(--real)}.card.suspect .state,.card.vidriera .state{color:var(--muted)}
+.ml{position:relative;z-index:3;align-self:flex-start;font-size:12.5px;color:var(--muted);text-underline-offset:2px}
+.ml:hover{color:var(--ink)}
+@media (hover:hover){.card .ml{opacity:0;transition:opacity .15s}.card:hover .ml,.card:focus-within .ml{opacity:1}}
+
+/* Listado */
+.lhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.lhead small{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.chips button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;cursor:pointer}
+.chips button span{color:var(--muted);font-weight:500;margin-left:3px;font-variant-numeric:tabular-nums}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button[aria-pressed="true"] span{color:inherit;opacity:.7}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls select{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 8px;font-size:13.5px;max-width:170px}
+.check{display:flex;gap:6px;align-items:center;font-size:13.5px;font-weight:500;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:28px 18px}
+.column{display:flex;flex-direction:column;gap:20px;min-width:0}
+.more{align-self:center;height:44px;padding:0 26px;border-radius:10px;background:var(--ink);color:var(--bg);border:0;font-weight:600;cursor:pointer}
+.more:disabled{opacity:.5;cursor:wait}
+.empty{padding:60px 0;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font:700 22px var(--display);margin-bottom:4px}
+
+/* Comunidad */
+.feed{display:flex;flex-direction:column;max-width:860px}
+.feed a{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.feed a:hover b{text-decoration:underline}
+.feed .thumb{width:64px;height:64px;border-radius:8px;background:var(--tile);object-fit:contain;padding:4px}
+.feed b{font-weight:600;display:block}
+.feed span{font-size:13px;color:var(--muted)}
+
+/* Carga */
+.sk .tile,.sk .line{background:var(--line);animation:pulse 1.2s ease-in-out infinite alternate}
+.sk .line{height:13px;border-radius:4px;width:80%}
+.sk .line.s{width:45%}
+@keyframes pulse{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+footer{padding-block:0 32px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:22px;width:min(780px,calc(100vw - 32px));max-height:82vh}
+dialog::backdrop{background:rgba(8,12,20,.55)}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}
+
+@media (max-width:900px){
+  .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .bar{flex-wrap:wrap;gap:10px 12px}
+  .search{order:3;flex:1 0 100%;max-width:none}
+  .picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+  .picks .card:first-child{grid-row:auto;grid-column:1/-1}
+  .picks .card:first-child .tile{aspect-ratio:4/3;flex:none;min-height:0}
+  .picks .card:first-child .now{font-size:28px}
+  .rail{grid-auto-columns:158px;gap:12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+  .now{font-size:18px}
+  main.wrap{gap:34px;padding-block:20px 44px}
+  html{scroll-padding-top:170px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="logo" href="#"><i aria-hidden="true"></i>Deals Watch</a>
+      <div class="search"><input id="q" type="search" placeholder="Buscar un producto, por ejemplo monitor 27" aria-label="Buscar productos" autocomplete="off"></div>
+      <select id="country" class="country" aria-label="País">
+        <option value="AR">Argentina</option><option value="">Todos los países</option><option value="US">Estados Unidos</option>
+        <option value="BR">Brasil</option><option value="MX">México</option><option value="PE">Perú</option>
+      </select>
+    </div>
+    <nav class="nav" id="nav" aria-label="Categorías"></nav>
+  </div>
+</header>
+<main class="wrap" id="main" aria-live="polite"></main>
+<footer class="wrap">
+  <span id="status"></span>
+  <button class="link" id="openSources" type="button">Ver estado de las tiendas</button>
+</footer>
+<dialog id="sources" aria-label="Estado de las tiendas">
+  <div class="dhead"><h2>Tiendas</h2><button class="link" id="closeSources" type="button">Cerrar</button></div>
+  <div class="scroll"><table><thead><tr><th>Tienda</th><th>País</th><th>Estado</th><th>Última lectura</th><th>Productos</th></tr></thead><tbody id="sourceRows"></tbody></table></div>
+</dialog>
+<script>
+const CATS=['Electrónica','Hogar','Indumentaria','Deportes','Belleza y salud','Juegos y juguetes','Alimentos y súper','Otros'];
+const STATE={bug:'Posible error de precio',real:'Bajó de verdad',suspect:'A revisar',vidriera:'Precio de siempre'};
+const TYPES=[['','Todas'],['bug','Posible error'],['real','Bajaron de verdad'],['suspect','A revisar'],['vidriera','Precio de siempre']];
+const $=id=>document.getElementById(id);
+const S={country:'AR',kind:'',sort:'best',store:'',min:'',official:false,offset:0};
+let token=0, stores=[];
+try{const c=localStorage.getItem('country');if(c!==null)S.country=c}catch{}
+
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const safe=u=>/^https?:\/\//.test(u||'')?u:null;
+const num=n=>Number(n).toLocaleString('es-AR');
+function money(v,cur){return new Intl.NumberFormat('es-AR',{style:'currency',currency:cur,maximumFractionDigits:v<1000?2:0}).format(v)}
+function ago(t){if(!t)return'todavía no';const s=Date.now()/1000-t;return s<90?'recién':s<5400?`hace ${Math.round(s/60)} min`:s<129600?`hace ${Math.round(s/3600)} h`:`hace ${Math.round(s/86400)} d`}
+// Solo un enlace: se abre en tu navegador, el scanner nunca consulta Mercado Libre.
+function mlSearch(name){
+  const w=name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').slice(0,7);
+  return 'https://listado.mercadolibre.com.ar/'+w.join('-');
+}
+function route(){
+  const p=new URLSearchParams(location.hash.slice(1));
+  return {cat:p.get('c')||'',q:p.get('q')||'',feed:p.has('comunidad')};
+}
+const go=p=>{location.hash=new URLSearchParams(p).toString()};
+
+function card(d){
+  const a=el('article','card '+d.kind);
+  const tile=el('div','tile');
+  if(d.pct>0)tile.append(el('span','tag',`-${Math.round(d.pct*100)}%`));
+  if(safe(d.image)){
+    const i=el('img');i.src=d.image;i.alt='';i.loading='lazy';i.referrerPolicy='no-referrer';
+    i.onerror=()=>i.replaceWith(el('span','letter',d.name[0]||'?'));tile.append(i);
+  }else tile.append(el('span','letter',d.name[0]||'?'));
+  const body=el('div','body');
+  const store=el('div','store');store.append(el('b','',d.source));
+  if(d.seller&&!d.seller.toLowerCase().includes(d.source.toLowerCase()))store.append(' · vende '+d.seller);
+  const link=el('a','main');link.append(el('h3','',d.name));
+  if(safe(d.url)){link.href=d.url;link.target='_blank';link.rel='noopener noreferrer'}
+  const prices=el('div','prices');
+  prices.append(el('span','now',d.price?money(d.price,d.currency):'Gratis'));
+  const was=(d.kind==='bug'||d.kind==='real')?d.ref:d.listed;
+  if(was>d.price)prices.append(el('span','was',money(was,d.currency)));
+  body.append(store,link,prices);
+  if(STATE[d.kind])body.append(el('div','state',STATE[d.kind]));
+  if(d.country==='AR'){const m=el('a','ml','Comparar en Mercado Libre');m.href=mlSearch(d.name);m.target='_blank';m.rel='noopener noreferrer';body.append(m)}
+  a.append(tile,body);return a;
+}
+
+function skeleton(n){
+  const g=el('div','grid');
+  for(let i=0;i<n;i++){const c=el('div','card sk');c.append(el('div','tile'),el('div','line'),el('div','line s'));g.append(c)}
+  return g;
+}
+
+function renderNav(cats){
+  const r=route(),nav=$('nav');nav.replaceChildren();
+  const add=(label,n,on,fn)=>{const b=el('button','',label);b.type='button';b.setAttribute('aria-current',on);if(n!=null)b.append(el('span','',num(n)));b.onclick=fn;nav.append(b)};
+  add('Inicio',null,!r.cat&&!r.q&&!r.feed,()=>go({}));
+  for(const c of CATS)if(cats[c])add(c,cats[c],r.cat===c,()=>go({c}));
+  add('Comunidad',null,r.feed,()=>go({comunidad:1}));
+}
+
+function shelf(title,items,action){
+  const s=el('section','shelf');
+  const h=el('div','shelfhead');h.append(el('h2','',title));if(action)h.append(action);
+  const box=el('div','railbox'),rail=el('div','rail');rail.append(...items.map(card));
+  const arrow=(cls,dir,label)=>{const b=el('button','arrow '+cls,dir>0?'›':'‹');b.type='button';b.setAttribute('aria-label',label);b.onclick=()=>rail.scrollBy({left:dir*rail.clientWidth*.85,behavior:'smooth'});return b};
+  box.append(arrow('prev',-1,'Ver anteriores'),rail,arrow('next',1,'Ver siguientes'));
+  s.append(h,box);return s;
+}
+
+async function home(){
+  const t=++token,m=$('main');m.replaceChildren(skeleton(6));
+  const r=await api('api/home',{country:S.country});if(t!==token||!r)return;
+  renderNav(r.cats);
+  const nodes=[];
+  const intro=el('section','intro'),txt=el('div');
+  txt.append(el('h1','','Lo mejor de hoy'));
+  const ready=r.history_days>=r.history_needed;
+  txt.append(el('p','',ready?`${num(r.total)} ofertas activas, comparadas contra el precio real de cada producto.`:`${num(r.total)} ofertas activas. Por ahora el descuento lo declara cada tienda.`));
+  intro.append(txt);
+  if(!ready){
+    const l=el('div','learn');l.append(el('b','','Aprendiendo los precios reales'));
+    l.append(` · ${r.history_days} de ${r.history_needed} días`);
+    const b=el('div','meter');b.setAttribute('aria-hidden','true');
+    for(let i=0;i<r.history_needed;i++)b.append(el('i',i<r.history_days?'on':''));
+    l.append(b);intro.append(l);
+  }
+  nodes.push(intro);
+  if(r.picks.length){const p=el('section','picks');p.setAttribute('aria-label','Selección del día');p.append(...r.picks.map(card));nodes.push(p)}
+  for(const rail of r.rails){
+    const a=el('a','',`Ver ${num(r.cats[rail.category])} ofertas`);a.href='#'+new URLSearchParams({c:rail.category});
+    nodes.push(shelf(rail.category,rail.items,a));
+  }
+  if(r.review.length)nodes.push(shelf('Para mirar con lupa',r.review));
+  if(nodes.length===1)nodes.push(empty());
+  m.replaceChildren(...nodes);
+  $('status').textContent=`${r.sources.ok||0} de ${r.sources.total} tiendas al día · última lectura ${ago(r.sources.last)}`;
+}
+
+function empty(){const e=el('div','empty');e.append(el('b','','No hay ofertas con estos filtros'),'Probá con menos filtros o con otro país.');return e}
+
+function params(r){return {country:S.country,cat:r.cat,q:r.q,kind:S.kind,sort:S.sort,store:S.store,min:S.min,official:S.official?1:'',offset:S.offset}}
+
+function select(id,label,opts,val,fn){
+  const s=el('select');s.id=id;s.setAttribute('aria-label',label);
+  for(const[v,t]of opts)s.append(new Option(t,v));s.value=val;s.onchange=()=>fn(s.value);return s;
+}
+
+async function list(){
+  const t=++token,m=$('main'),r=route();S.offset=0;
+  const head=el('div','lhead');head.append(el('h1','',r.q?`Resultados para “${r.q}”`:r.cat));
+  const col=el('div','column'),tools=el('div','tools'),grid=el('div','grid');
+  col.append(tools,skeleton(12));m.replaceChildren(head,col);
+  const d=await api('api/deals',params(r));if(t!==token||!d)return;
+  renderNav(d.cats);
+  head.append(el('small','',`${num(d.total)} ${d.total===1?'oferta':'ofertas'}`));
+  const chips=el('div','chips');chips.setAttribute('role','group');chips.setAttribute('aria-label','Tipo de oferta');
+  for(const[k,label]of TYPES){
+    const n=k?d.kinds[k]||0:Object.entries(d.kinds).reduce((s,[x,c])=>x==='vidriera'||x==='feed'?s:s+c,0);
+    if(k&&!n)continue;
+    const b=el('button','',label);b.type='button';b.setAttribute('aria-pressed',S.kind===k);b.append(el('span','',num(n)));
+    b.onclick=()=>{S.kind=k;list()};chips.append(b);
+  }
+  const ctl=el('div','controls');
+  ctl.append(select('sort','Ordenar',[['best','Mejores primero'],['off','Mayor descuento'],['new','Más recientes'],['cheap','Menor precio']],S.sort,v=>{S.sort=v;list()}));
+  ctl.append(select('min','Descuento mínimo',[['','Cualquier descuento'],['50','50% o más'],['60','60% o más'],['70','70% o más']],S.min,v=>{S.min=v;list()}));
+  ctl.append(select('store','Tienda',[['','Todas las tiendas'],...stores.filter(x=>!S.country||x.country===S.country).map(x=>[x.name,x.name])],S.store,v=>{S.store=v;list()}));
+  const lab=el('label','check'),box=el('input');box.type='checkbox';box.id='official';box.checked=S.official;box.onchange=()=>{S.official=box.checked;list()};
+  lab.append(box,'Solo vendido por la tienda');ctl.append(lab);
+  tools.append(chips,ctl);
+  if(!d.deals.length){col.replaceChildren(tools,empty());return}
+  grid.append(...d.deals.map(card));
+  col.replaceChildren(tools,grid);
+  addMore(col,grid,d.total,r,t);
+}
+
+function addMore(col,grid,total,r,t){
+  S.offset=grid.children.length;
+  if(S.offset>=total)return;
+  const b=el('button','more',`Ver más ofertas (quedan ${num(total-S.offset)})`);b.type='button';
+  b.onclick=async()=>{
+    b.disabled=true;
+    const d=await api('api/deals',params(r));if(t!==token||!d)return;
+    grid.append(...d.deals.map(card));b.remove();addMore(col,grid,total,r,t);
+  };
+  col.append(b);
+}
+
+async function community(){
+  const t=++token,m=$('main');m.replaceChildren(skeleton(6));
+  const d=await api('api/deals',{kind:'feed'});if(t!==token||!d)return;
+  renderNav(d.cats);
+  const h=el('div','lhead');h.append(el('h1','','Comunidad'),el('small','','Ofertas de Estados Unidos publicadas en dealnews'));
+  const f=el('div','feed');
+  for(const x of d.deals){
+    const a=el('a');if(safe(x.url)){a.href=x.url;a.target='_blank';a.rel='noopener noreferrer'}
+    const th=el(safe(x.image)?'img':'div','thumb');if(safe(x.image)){th.src=x.image;th.alt='';th.loading='lazy';th.referrerPolicy='no-referrer'}
+    const b=el('div');b.append(el('b','',x.name),el('span','',`${x.category} · ${ago(x.deal_since)}`));
+    a.append(th,b);f.append(a);
+  }
+  m.replaceChildren(h,f);
+}
+
+async function api(path,p){
+  const q=new URLSearchParams();for(const[k,v]of Object.entries(p))if(v!==''&&v!=null&&!(k==='offset'&&!v))q.set(k,v);
+  try{const r=await fetch(path+'?'+q);if(!r.ok)throw 0;return await r.json()}
+  catch{const e=el('div','empty');e.append(el('b','','No pudimos cargar las ofertas'),'El servicio no responde. Revisá que el contenedor deals-watch esté corriendo.');$('main').replaceChildren(e);return null}
+}
+
+function render(){
+  const r=route();
+  if($('q').value!==r.q&&document.activeElement!==$('q'))$('q').value=r.q;
+  scrollTo(0,0);
+  if(r.feed)community();else if(r.cat||r.q)list();else home();
+}
+
+let timer;
+$('q').oninput=e=>{clearTimeout(timer);timer=setTimeout(()=>{const v=e.target.value.trim();go(v?{q:v}:{})},300)};
+$('country').value=S.country;
+$('country').onchange=e=>{S.country=e.target.value;S.store='';try{localStorage.setItem('country',S.country)}catch{};render()};
+$('openSources').onclick=()=>$('sources').showModal();
+$('closeSources').onclick=()=>$('sources').close();
+addEventListener('hashchange',()=>{S.kind='';render()});
+
+fetch('api/sources').then(r=>r.json()).then(rows=>{
+  stores=rows.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  $('sourceRows').replaceChildren(...rows.map(x=>{
+    const tr=el('tr');
+    tr.append(el('td','',x.name),el('td','',x.country),el('td','',x.error?'Con error':x.status==='escaneando'?'Leyendo':'Al día'),el('td','',ago(x.last_ok)),el('td','n',num(x.items||0)));
+    return tr;
+  }));
+  if(route().cat||route().q)list();
+}).catch(()=>{});
+render();
+</script>
+</body>
+</html>
