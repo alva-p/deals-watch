@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 WORKDIR /app
 COPY deals.py index.html ./
 ENV DATA=/data PORT=8090
